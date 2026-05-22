@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DGP设计对话记录 - 第4部分 (对话#31-#37)</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+            options: { ignoreHtmlClass: 'no-mathjax' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: #f5f5f5; color: #333; line-height: 1.7; font-size: 15px; }
+        .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 50px 30px; text-align: center; border-radius: 12px; margin-bottom: 30px; }
+        .header h1 { font-size: 2em; margin-bottom: 12px; letter-spacing: 1px; }
+        .header p { opacity: 0.85; font-size: 0.95em; line-height: 1.8; }
+        .part-nav { background: #f8f9fa; padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; text-align: center; border: 1px solid #e0e0e0; }
+        .part-nav a { text-decoration: none; margin: 0 10px; }
+        .part-nav .current { font-weight: 700; color: #2563eb; }
+        .conversation { background: white; border-radius: 12px; padding: 35px; box-shadow: 0 3px 15px rgba(0,0,0,0.06); }
+        .message { margin-bottom: 30px; padding-bottom: 25px; border-bottom: 1px solid #e8e8e8; }
+        .message:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .role { font-weight: 700; font-size: 0.9em; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .role-user { color: #2563eb; }
+        .role-assistant { color: #059669; }
+        .role-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85em; color: white; font-weight: 700; }
+        .icon-user { background: #2563eb; }
+        .icon-assistant { background: #059669; }
+        .content { padding-left: 42px; }
+        .content p { margin-bottom: 12px; }
+        .content ul, .content ol { margin: 10px 0 12px 25px; }
+        .content li { margin-bottom: 6px; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 18px; border-radius: 8px; overflow-x: auto; font-size: 0.78em; line-height: 1.5; margin: 14px 0; white-space: pre; tab-size: 4; border: 1px solid #333; max-height: 500px; overflow-y: auto; }
+        code { font-family: 'Consolas', 'Monaco', 'Courier New', monospace; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; font-size: 0.95em; }
+        table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92em; }
+        th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+        th { background: #f1f3f5; font-weight: 600; }
+        strong { color: #1a1a2e; }
+        h4 { color: #1a1a2e; margin: 16px 0 8px 0; font-size: 1.05em; }
+        blockquote { border-left: 4px solid #bbb; padding-left: 16px; color: #555; margin: 12px 0; font-style: italic; }
+        .msg-number { display: inline-block; background: #f0f0f0; color: #666; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; margin-left: 8px; }
+        .section-title { font-size: 1.1em; font-weight: 700; color: #1a1a2e; margin: 22px 0 12px 0; padding: 10px 14px; background: #eef2ff; border-left: 5px solid #2563eb; border-radius: 4px; }
+        .math-block { background: #fafafa; border: 1px solid #e0e0e0; padding: 18px; border-radius: 8px; margin: 14px 0; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>DGP设计完整对话记录</h1>
+            <p>第4部分：对话 #31 至 #37<br>回报率变化DGP → 情形3异质性暴露 → 协变量平衡 → 完整理论模型</p>
+        </div>
+
+        <div class="part-nav">
+            <span><a href="part1.html">第1部分</a></span>
+            <span><a href="part2.html">第2部分</a></span>
+            <span><a href="part3.html">第3部分</a></span>
+            <span class="current">◀ 第4部分 ▶</span>
+        </div>
+
+        <div class="conversation">
+
+<!-- 对话 #31 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#31</span></span>
+    </div>
+    <div class="content">
+        <p>应该让可观测且随时间变化的因素影响TFP，这样才会出现PSM-DID优于OLS-DID的情况吧</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#31</span></span>
+    </div>
+    <div class="content">
+        <p><strong>对，这正是关键所在。</strong></p>
+        <p>需要让<strong>可观测特征对TFP的影响随时间变化</strong>。具体来说：</p>
+        <pre><code># 处理前：劳动力质量的回报率是0.3
+tfp_pre = ... + 0.3 * labor_quality + ...
+
+# 处理后：劳动力质量的回报率变成0.6
+tfp_post = ... + 0.6 * labor_quality + ...</code></pre>
+        <p>在这种情况下：</p>
+        <ul>
+            <li><strong>OLS-DID</strong>：在回归中只控制<code>labor_quality</code>的水平项，隐含假设它的系数在处理前后不变。如果系数变了，<code>labor_quality</code>会与<code>treat_post</code>产生相关性（因为处理组和对照组在<code>labor_quality</code>上分布不同），导致<code>treat_post</code>的系数有偏。</li>
+            <li><strong>PSM-DID</strong>：通过匹配使处理组和对照组在<code>labor_quality</code>上平衡，然后做差分。即使<code>labor_quality</code>的回报率随时间变化，只要两组的<code>labor_quality</code>分布在匹配后相同，差分就能消除它的影响。PSM-DID不需要对回报率的变化形式做任何假设。</li>
+        </ul>
+        <p>这才是PSM-DID相对于OLS-DID的核心优势：<strong>不依赖函数形式的正确设定</strong>。</p>
+        <p>需要我按这个逻辑重新生成情形2的代码吗？</p>
+    </div>
+</div>
+
+<!-- 对话 #32 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#32</span></span>
+    </div>
+    <div class="content">
+        <p>那你觉得PSM-DID更加适合的情况对应到原本的研究背景（建工厂的问题）会是什么样呢</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#32</span></span>
+    </div>
+    <div class="content">
+        <p>对应到工厂选址的研究背景，PSM-DID更适用的情形是：</p>
+        <h4>核心情景：劳动力的技能溢价在处理前后发生变化</h4>
+        <p>假设在1980年代，美国制造业还比较传统，高中学历和大学学历工人的生产率差异不大——劳动力质量的回报率较低。但到了1990年代，信息技术革命使得技能溢价大幅上升，高技能劳动力的生产率优势急剧扩大。</p>
+        <h4>具体对应</h4>
+        <ul>
+            <li><strong>处理前（工厂选址前）</strong>：劳动力质量（比如大学学历人口占比）对TFP的贡献系数是0.3</li>
+            <li><strong>处理后（工厂运营后）</strong>：由于技术进步偏向高技能劳动力，这个系数上升到0.6</li>
+        </ul>
+        <h4>为什么这让PSM-DID优于OLS-DID</h4>
+        <p><strong>企业选址时</strong>会倾向于选择劳动力质量高的地区（这是可观测的）。因此处理组的平均劳动力质量高于全国平均水平。</p>
+        <p><strong>OLS-DID的问题</strong>：研究者在回归中控制<code>劳动力质量</code>，但隐含假设它对TFP的贡献在处理前后不变。实际上技能溢价上升了，劳动力质量越高的地区TFP增长越快——即使没有工厂。处理组因为劳动力质量更高，本身就会经历更快的TFP增长。OLS-DID错误地将这部分归因于工厂的集聚效应。</p>
+        <p><strong>PSM-DID的优势</strong>：通过匹配，研究者找到了与处理组在劳动力质量上相似的对照组。即使技能溢价随时间变化，匹配后的两组在劳动力质量上分布相同，受到技能溢价上升的冲击也相同，差分后这部分趋势被抵消。PSM-DID不需要知道技能溢价的具体变化幅度，也不需要假设函数形式。</p>
+        <h4>在这个背景下的经济学含义</h4>
+        <p>这实际上对应了一个重要的识别威胁：<strong>集聚经济效应与技能偏向性技术进步的混淆</strong>。大型工厂可能确实带来了集聚经济，但同期发生的技能溢价上升也会让高技能地区增长更快。PSM-DID通过匹配构造出在劳动力特征上可比的对照组，更干净地分离出集聚经济的因果效应。</p>
+    </div>
+</div>
+
+<!-- 对话 #33 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#33</span></span>
+    </div>
+    <div class="content">
+        <p>可以在样本地区随机分配劳动生产率的变化吗</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#33</span></span>
+    </div>
+    <div class="content">
+        <p><strong>可以，这正是我们应该做的。</strong></p>
+        <p>与其假设所有地区都经历统一的技能溢价上升，不如让<strong>每个地区的劳动力质量回报率变化是随机的</strong>。这样更符合研究设计的逻辑：</p>
+        <h4>具体实现</h4>
+        <pre><code># 每个地区的劳动力质量回报率在处理前后有一个随机变化
+labor_return_change = np.random.normal(0.3, 0.1, n_regions)  # 均值为0.3，但各地区的增量不同
+
+# 处理前：劳动力质量的回报率
+labor_return_pre = 0.4
+
+# 处理后：劳动力质量的回报率 = 基础回报率 + 随机变化
+labor_return_post = labor_return_pre + labor_return_change
+
+# 处理前TFP
+tfp_pre = ... + labor_return_pre * labor_quality + ...
+
+# 处理后TFP（无处理时）
+tfp_post_counterfactual = ... + labor_return_post * labor_quality + ...</code></pre>
+        <h4>为什么这样设计合理</h4>
+        <ol>
+            <li><strong>随机性保证了无偏性条件</strong>：如果<code>labor_return_change</code>是随机分配的，且与选址决策无关，那么OLS-DID的偏差就纯粹来自函数形式误设（忽略了劳动力质量与<code>post</code>的交互项），而不是遗漏变量。</li>
+            <li><strong>更贴近现实</strong>：不同地区产业结构不同，技能偏向性技术进步对各地区的冲击也不同。制造业密集型地区可能受益更多，农业地区受益较少。</li>
+            <li><strong>PSM-DID的优势路径清晰</strong>：匹配使两组在<code>labor_quality</code>上平衡→即使各地区的回报率变化不同，两组的<code>labor_quality</code>分布相同意味着两组受到的平均冲击相同→差分消除这个冲击。OLS-DID如果不加入<code>labor_quality × post</code>交互项就无法处理这一点。</li>
+        </ol>
+        <h4>一个重要的约束</h4>
+        <p><code>labor_return_change</code>必须是<strong>随机的</strong>，与选址决策无关。如果技能溢价上升更快的地区恰好也是企业更青睐的地区，那就又变成了遗漏变量问题，PSM-DID也无法解决。</p>
+        <p>需要我把这个设计整合到情形2的代码中吗？</p>
+    </div>
+</div>
+
+<!-- 对话 #34 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#34</span></span>
+    </div>
+    <div class="content">
+        <p>好的，根据上述讨论修正情形2的代码</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#34</span></span>
+    </div>
+    <div class="content">
+        <pre><code># ==================== 情形2：可观测特征回报率随时间变化 ====================
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.neighbors import NearestNeighbors
+import matplotlib.pyplot as plt
+
+np.random.seed(42)
+n_simulations = 500
+n_regions = 500
+n_treated = 50
+n_pre_periods = 3
+n_post_periods = 3
+n_periods = n_pre_periods + n_post_periods
+agglomeration_effect = 1.5
+
+results_ols_did = []
+results_psm = []
+results_psm_did = []
+
+print("=" * 60)
+print("情形2：可观测特征回报率随时间变化")
+print("=" * 60)
+
+for sim in range(n_simulations):
+    np.random.seed(2000 + sim)
+    
+    # 生成地区特征
+    labor_quality = np.random.normal(10, 2, n_regions)
+    infrastructure = np.random.normal(8, 1.5, n_regions)
+    market_size = np.random.normal(15, 3, n_regions)
+    region_fe = np.random.normal(0, 1, n_regions)
+    region_trend_slope = np.random.normal(0.3, 0.1, n_regions)
+    
+    # 选址决策：基于可观测和不可观测特征
+    firm_preference = (0.4 * labor_quality + 0.3 * infrastructure 
+                      + 0.2 * market_size + 0.5 * region_fe 
+                      + np.random.normal(0, 0.5, n_regions))
+    threshold = np.sort(firm_preference)[-n_treated]
+    is_winner = (firm_preference >= threshold).astype(int)
+    winner_mask = is_winner == 1
+    
+    # 关键：可观测特征的回报率随机变化
+    labor_return_change = np.random.normal(0.3, 0.1, n_regions)
+    infra_return_change = np.random.normal(0.15, 0.08, n_regions)
+    
+    labor_return_pre = 0.4
+    infra_return_pre = 0.3
+    market_return = 0.2
+    
+    labor_return_post = labor_return_pre + labor_return_change
+    infra_return_post = infra_return_pre + infra_return_change
+    
+    # 生成TFP
+    tfp = np.zeros((n_periods, n_regions))
+    
+    for t in range(n_pre_periods):
+        tfp[t, :] = (5.0 + 0.5 * t + region_trend_slope * t 
+                     + labor_return_pre * labor_quality 
+                     + infra_return_pre * infrastructure 
+                     + market_return * market_size + region_fe 
+                     + np.random.normal(0, 0.3, n_regions))
+    
+    heterogeneous_effect = agglomeration_effect + np.random.normal(0, 0.2, n_regions)
+    
+    for t in range(n_pre_periods, n_periods):
+        tfp[t, :] = (5.0 + 0.5 * t + region_trend_slope * t 
+                     + labor_return_post * labor_quality 
+                     + infra_return_post * infrastructure 
+                     + market_return * market_size + region_fe 
+                     + np.random.normal(0, 0.3, n_regions))
+        tfp[t, winner_mask] += heterogeneous_effect[winner_mask]
+    
+    # 构建面板数据
+    data_list = []
+    for i in range(n_regions):
+        for t in range(n_periods):
+            data_list.append({
+                'region_id': i, 'period': t,
+                'post': 1 if t >= n_pre_periods else 0,
+                'tfp': tfp[t, i], 'is_winner': is_winner[i],
+                'labor_quality': labor_quality[i],
+                'infrastructure': infrastructure[i],
+                'market_size': market_size[i]
+            })
+    df = pd.DataFrame(data_list)
+    
+    # OLS-DID（错误设定：只控制水平项）
+    df_reg = df.copy()
+    df_reg['treat_post'] = df_reg['is_winner'] * df_reg['post']
+    X = df_reg[['is_winner', 'post', 'treat_post', 
+                'labor_quality', 'infrastructure', 'market_size']]
+    X = np.column_stack([np.ones(len(X)), X])
+    y = df_reg['tfp'].values
+    try:
+        beta = np.linalg.inv(X.T @ X) @ X.T @ y
+        results_ols_did.append(beta[3])
+    except:
+        results_ols_did.append(np.nan)
+    
+    # PSM
+    df_pre = df[df['period'] < n_pre_periods].groupby('region_id').agg({
+        'labor_quality': 'first', 'infrastructure': 'first',
+        'market_size': 'first', 'is_winner': 'first'
+    }).reset_index()
+    df_post_first = df[df['period'] == n_pre_periods][['region_id', 'tfp']]
+    
+    try:
+        ps_model = LogisticRegression(random_state=42, max_iter=1000)
+        ps_model.fit(df_pre[['labor_quality', 'infrastructure', 'market_size']], 
+                     df_pre['is_winner'])
+        ps_score = ps_model.predict_proba(
+            df_pre[['labor_quality', 'infrastructure', 'market_size']])[:, 1]
+        
+        treated_idx = np.where(df_pre['is_winner'] == 1)[0]
+        control_idx = np.where(df_pre['is_winner'] == 0)[0]
+        
+        nn = NearestNeighbors(n_neighbors=1)
+        nn.fit(ps_score[control_idx].reshape(-1, 1))
+        _, indices = nn.kneighbors(ps_score[treated_idx].reshape(-1, 1))
+        matched_control = control_idx[indices.flatten()]
+        
+        treated_tfp = df_post_first[df_post_first['region_id'].isin(treated_idx)]['tfp'].mean()
+        control_tfp = df_post_first[df_post_first['region_id'].isin(matched_control)]['tfp'].mean()
+        results_psm.append(treated_tfp - control_tfp)
+    except:
+        results_psm.append(np.nan)
+    
+    # PSM-DID
+    try:
+        matched_winner_pre = df[(df['region_id'].isin(treated_idx)) & (df['post']==0)]['tfp'].mean()
+        matched_winner_post = df[(df['region_id'].isin(treated_idx)) & (df['post']==1)]['tfp'].mean()
+        matched_loser_pre = df[(df['region_id'].isin(matched_control)) & (df['post']==0)]['tfp'].mean()
+        matched_loser_post = df[(df['region_id'].isin(matched_control)) & (df['post']==1)]['tfp'].mean()
+        results_psm_did.append((matched_winner_post - matched_winner_pre) 
+                               - (matched_loser_post - matched_loser_pre))
+    except:
+        results_psm_did.append(np.nan)
+
+# 清理结果
+results_ols_did = np.array([x for x in results_ols_did if not np.isnan(x)])
+results_psm = np.array([x for x in results_psm if not np.isnan(x)])
+results_psm_did = np.array([x for x in results_psm_did if not np.isnan(x)])
+
+for name, estimates in [("OLS-DID", results_ols_did), 
+                         ("PSM", results_psm), 
+                         ("PSM-DID", results_psm_did)]:
+    bias = np.mean(estimates) - agglomeration_effect
+    rmse = np.sqrt(np.mean((estimates - agglomeration_effect)**2))
+    print(f"\n{name}: 均值={np.mean(estimates):.4f}, 偏差={bias:.4f}, RMSE={rmse:.4f}")
+
+# 画图
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+for ax, estimates, title in zip(axes, 
+    [results_ols_did, results_psm, results_psm_did],
+    ['OLS-DID', 'PSM', 'PSM-DID']):
+    ax.hist(estimates, bins=30, alpha=0.7, color='coral', edgecolor='white')
+    ax.axvline(agglomeration_effect, color='red', linestyle='--', linewidth=2,
+               label=f'真实效应={agglomeration_effect}')
+    ax.axvline(np.mean(estimates), color='darkred', linestyle='-', linewidth=2,
+               label=f'均值={np.mean(estimates):.3f}')
+    ax.set_title(f'情形2（回报率变化）: {title}')
+    ax.set_xlabel('估计值')
+    ax.set_ylabel('频数')
+    ax.legend()
+plt.tight_layout()
+plt.show()</code></pre>
+        <p>核心改动：</p>
+        <ul>
+            <li><strong>新增</strong>：<code>labor_return_change</code>和<code>infra_return_change</code>——每个地区在处理前后劳动力质量和基础设施的回报率有随机增量。</li>
+            <li><strong>处理前TFP</strong>：使用恒定的<code>labor_return_pre</code>和<code>infra_return_pre</code>。</li>
+            <li><strong>处理后TFP</strong>：使用<code>labor_return_post = labor_return_pre + labor_return_change</code>，各地区不同。</li>
+        </ul>
+        <p><strong>预期结果</strong>：OLS-DID有偏（隐含假设回报率不变），PSM-DID接近无偏（匹配使两组在劳动力质量上平衡）。</p>
+    </div>
+</div>
+
+<!-- 对话 #35 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#35</span></span>
+    </div>
+    <div class="content">
+        <p>好的，接下来我们重新考虑异质性暴露的问题，也就是不同的宏观冲击（其实之前已经写过相关代码了），我们把这个作为第三种情形</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#35</span></span>
+    </div>
+    <div class="content">
+        <p>[情形3完整代码已在之前对话中展示：异质性暴露于宏观冲击，包含500次蒙特卡洛模拟]</p>
+        <p>情形3的核心设计：</p>
+        <ul>
+            <li><strong>异质性暴露</strong>：<code>export_exposure</code>与劳动力质量、基础设施相关，导致处理组和对照组对宏观冲击的暴露程度不同</li>
+            <li><strong>宏观冲击序列</strong>：处理前时期2出现负面冲击（-1.5），处理后先扩张（0.8）、再高峰（1.5）、再回落（-0.3）</li>
+            <li><strong>三种方法都面临挑战</strong>：<code>export_exposure</code>不在OLS-DID的控制变量中，也不在PSM的匹配变量中，与宏观冲击的交互项随时间变化</li>
+        </ul>
+    </div>
+</div>
+
+<!-- 对话 #36 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#36</span></span>
+    </div>
+    <div class="content">
+        <p>算了，我直接复制了之前的代码。现在我需要你给我设计代码，对于给定情形，分析匹配前后协变量平衡情况，并画出倾向得分共同支持图。只要给出这两部分的代码即可，其它不要</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#36</span></span>
+    </div>
+    <div class="content">
+        <pre><code># ==================== 协变量平衡性检验 ====================
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import NearestNeighbors
+import matplotlib.pyplot as plt
+
+# 生成模拟数据（以情形2为例）
+np.random.seed(2000)
+n_regions = 500
+n_treated = 50
+n_pre_periods = 3
+
+labor_quality = np.random.normal(10, 2, n_regions)
+infrastructure = np.random.normal(8, 1.5, n_regions)
+market_size = np.random.normal(15, 3, n_regions)
+region_fe = np.random.normal(0, 1, n_regions)
+region_trend_slope = np.random.normal(0.3, 0.1, n_regions)
+
+firm_preference = (0.4 * labor_quality + 0.3 * infrastructure 
+                  + 0.2 * market_size + 0.5 * region_fe 
+                  + np.random.normal(0, 0.5, n_regions))
+threshold = np.sort(firm_preference)[-n_treated]
+is_winner = (firm_preference >= threshold).astype(int)
+
+# 处理前TFP
+tfp_pre = np.zeros((n_pre_periods, n_regions))
+for t in range(n_pre_periods):
+    tfp_pre[t, :] = (5.0 + 0.5 * t + region_trend_slope * t 
+                     + 0.4 * labor_quality + 0.3 * infrastructure 
+                     + 0.2 * market_size + region_fe 
+                     + np.random.normal(0, 0.3, n_regions))
+
+df_pre = pd.DataFrame({
+    'region_id': np.arange(n_regions),
+    'is_winner': is_winner,
+    'labor_quality': labor_quality,
+    'infrastructure': infrastructure,
+    'market_size': market_size,
+    'tfp_pre_mean': tfp_pre.mean(axis=0)
+})
+
+# 估计倾向得分
+ps_model = LogisticRegression(random_state=42, max_iter=1000)
+ps_model.fit(df_pre[['labor_quality', 'infrastructure', 'market_size']], 
+             df_pre['is_winner'])
+ps_score = ps_model.predict_proba(
+    df_pre[['labor_quality', 'infrastructure', 'market_size']])[:, 1]
+df_pre['ps_score'] = ps_score
+
+# 匹配
+treated_idx = np.where(df_pre['is_winner'] == 1)[0]
+control_idx = np.where(df_pre['is_winner'] == 0)[0]
+nn = NearestNeighbors(n_neighbors=1)
+nn.fit(ps_score[control_idx].reshape(-1, 1))
+_, indices = nn.kneighbors(ps_score[treated_idx].reshape(-1, 1))
+matched_control_idx = control_idx[indices.flatten()]
+
+df_pre['matched'] = 0
+df_pre.loc[treated_idx, 'matched'] = 1
+df_pre.loc[matched_control_idx, 'matched'] = 1
+
+# ==================== 1. 协变量平衡性检验 ====================
+variables = ['labor_quality', 'infrastructure', 'market_size', 'tfp_pre_mean']
+
+print("=" * 70)
+print("协变量平衡性检验")
+print("=" * 70)
+print(f"{'变量':<18} {'处理组均值':<12} {'对照组(匹配前)':<18} {'对照组(匹配后)':<18}")
+print(f"{'':18} {'':12} {'均值':<10} {'标准化偏差':<8} {'均值':<10} {'标准化偏差':<8}")
+print("-" * 70)
+
+for var in variables:
+    treated_mean = df_pre[df_pre['is_winner'] == 1][var].mean()
+    control_mean_before = df_pre[df_pre['is_winner'] == 0][var].mean()
+    control_mean_after = df_pre[(df_pre['matched'] == 1) & (df_pre['is_winner'] == 0)][var].mean()
+    treated_std = df_pre[df_pre['is_winner'] == 1][var].std()
+    
+    bias_before = 100 * (treated_mean - control_mean_before) / treated_std
+    bias_after = 100 * (treated_mean - control_mean_after) / treated_std
+    
+    print(f"{var:<18} {treated_mean:<12.3f} {control_mean_before:<10.3f} {bias_before:<8.1f}% "
+          f"{control_mean_after:<10.3f} {bias_after:<8.1f}%")
+
+# 可视化协变量平衡
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+axes = axes.flatten()
+for i, var in enumerate(variables):
+    ax = axes[i]
+    treated_data = df_pre[df_pre['is_winner'] == 1][var]
+    control_before = df_pre[df_pre['is_winner'] == 0][var]
+    control_after = df_pre[(df_pre['matched'] == 1) & (df_pre['is_winner'] == 0)][var]
+    
+    ax.hist(treated_data, bins=20, alpha=0.5, label='处理组', density=True, color='red')
+    ax.hist(control_before, bins=20, alpha=0.3, label='对照组(匹配前)', density=True, color='blue')
+    ax.hist(control_after, bins=20, alpha=0.5, label='对照组(匹配后)', density=True, color='green')
+    ax.set_title(f'{var} 分布对比')
+    ax.set_xlabel(var)
+    ax.set_ylabel('密度')
+    ax.legend()
+plt.suptitle('匹配前后协变量平衡性检验', fontsize=14, fontweight='bold')
+plt.tight_layout()
+plt.show()
+
+# ==================== 2. 倾向得分共同支持域图 ====================
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+ax1 = axes[0]
+ax1.hist(ps_score[df_pre['is_winner'] == 0], bins=30, alpha=0.6, 
+         label=f"对照组 (n={(df_pre['is_winner']==0).sum()})", color='blue', density=True)
+ax1.hist(ps_score[df_pre['is_winner'] == 1], bins=30, alpha=0.6, 
+         label=f"处理组 (n={(df_pre['is_winner']==1).sum()})", color='red', density=True)
+ax1.set_xlabel('倾向得分')
+ax1.set_ylabel('密度')
+ax1.set_title('匹配前：倾向得分分布')
+ax1.legend()
+
+ax2 = axes[1]
+ps_matched_treated = ps_score[treated_idx]
+ps_matched_control = ps_score[matched_control_idx]
+ax2.hist(ps_matched_control, bins=20, alpha=0.6, 
+         label=f'匹配对照组 (n={len(matched_control_idx)})', color='green', density=True)
+ax2.hist(ps_matched_treated, bins=20, alpha=0.6, 
+         label=f'处理组 (n={len(treated_idx)})', color='red', density=True)
+ax2.set_xlabel('倾向得分')
+ax2.set_ylabel('密度')
+ax2.set_title('匹配后：倾向得分分布')
+ax2.legend()
+
+plt.suptitle('倾向得分共同支持域检验', fontsize=14, fontweight='bold')
+plt.tight_layout()
+plt.show()
+
+# 共同支持域统计
+print("\n" + "=" * 70)
+print("倾向得分共同支持域统计")
+print("=" * 70)
+print(f"处理组倾向得分范围: [{ps_score[df_pre['is_winner']==1].min():.4f}, "
+      f"{ps_score[df_pre['is_winner']==1].max():.4f}]")
+print(f"对照组倾向得分范围: [{ps_score[df_pre['is_winner']==0].min():.4f}, "
+      f"{ps_score[df_pre['is_winner']==0].max():.4f}]")
+print(f"处理组中位数: {np.median(ps_score[df_pre['is_winner']==1]):.4f}")
+print(f"对照组中位数(匹配前): {np.median(ps_score[df_pre['is_winner']==0]):.4f}")
+print(f"对照组中位数(匹配后): {np.median(ps_score[matched_control_idx]):.4f}")
+print(f"匹配后处理组样本数: {len(treated_idx)}")
+print(f"匹配后对照组样本数: {len(matched_control_idx)}")
+print(f"未匹配的对照组样本数: {(df_pre['is_winner']==0).sum() - len(matched_control_idx)}")</code></pre>
+        <p>这两部分代码可以：</p>
+        <ol>
+            <li><strong>协变量平衡性检验</strong>：计算每个变量在匹配前后的标准化偏差（standardized bias），一般小于10%认为平衡良好。同时画出匹配前后三组（处理组、对照组匹配前、对照组匹配后）的分布对比图。</li>
+            <li><strong>倾向得分共同支持域图</strong>：画出匹配前后处理组和对照组的倾向得分分布，检查是否有足够的重叠区域（共同支持域）。匹配后两组分布应该高度重合。</li>
+        </ol>
+    </div>
+</div>
+
+<!-- 对话 #37 -->
+<div class="message">
+    <div class="role role-user">
+        <div class="role-icon icon-user">U</div>
+        <span>用户 <span class="msg-number">#37</span></span>
+    </div>
+    <div class="content">
+        <p>最后，你给我把这个模型写一下吧，包含协变量、处理变量和处理效应（用markdown格式）</p>
+    </div>
+</div>
+
+<div class="message">
+    <div class="role role-assistant">
+        <div class="role-icon icon-assistant">A</div>
+        <span>助手 <span class="msg-number">#37</span></span>
+    </div>
+    <div class="content">
+        <div class="section-title">理论模型设定</div>
+
+        <h4>1. 基本框架</h4>
+        <p>考虑一个包含 \(N\) 个地区、\(T\) 个时期的面板数据集。每个地区 \(i\) 在时期 \(t\) 的全要素生产率 \(Y_{it}\) 由以下过程生成：</p>
+
+        <h4>2. 处理前TFP（\(t < t^*\)）</h4>
+        <div class="math-block">
+            \[Y_{it} = \alpha + \lambda_t + \theta_i \cdot t + \mathbf{X}_i'\boldsymbol{\beta} + \mu_i + \varepsilon_{it}\]
+        </div>
+        <p>其中：</p>
+        <ul>
+            <li>\(\alpha\)：常数项</li>
+            <li>\(\lambda_t\)：共同时间趋势</li>
+            <li>\(\theta_i\)：地区 \(i\) 的个体趋势斜率，\(\theta_i \sim N(\bar{\theta}, \sigma_\theta^2)\)</li>
+            <li>\(\mathbf{X}_i = (X_{i1}, X_{i2}, X_{i3})'\)：可观测的时不变特征向量（劳动力质量、基础设施、市场规模）</li>
+            <li>\(\boldsymbol{\beta} = (\beta_1, \beta_2, \beta_3)'\)：可观测特征的回报率向量（处理前恒定）</li>
+            <li>\(\mu_i\)：地区固定效应，\(\mu_i \sim N(0, \sigma_\mu^2)\)</li>
+            <li>\(\varepsilon_{it}\)：异质性随机冲击，\(\varepsilon_{it} \sim N(0, \sigma_\varepsilon^2)\)</li>
+        </ul>
+
+        <h4>3. 处理分配机制</h4>
+        <p>工厂选址决策基于一个连续型的潜在指数 \(D_i^*\)：</p>
+        <div class="math-block">
+            \[D_i^* = \mathbf{X}_i'\boldsymbol{\gamma} + \delta \mu_i + \nu_i, \quad \nu_i \sim N(0, \sigma_\nu^2)\]
+        </div>
+        <p>处理变量 \(D_i\) 定义为：</p>
+        <div class="math-block">
+            \[D_i = \mathbb{1}\{D_i^* \geq c^*\}\]
+        </div>
+        <p>其中 \(c^*\) 是 \(D_i^*\) 分布的 \((1-p)\) 分位数，\(p\) 为处理组比例。因此：</p>
+        <div class="math-block">
+            \[\mathbb{E}[D_i] = p, \quad \sum_{i=1}^N D_i = N \cdot p\]
+        </div>
+        <p><strong>关键设定</strong>：\(\delta > 0\) 意味着不可观测的固定效应 \(\mu_i\) 同时影响选址决策和TFP水平，这是选择偏差的来源。</p>
+
+        <h4>4. 处理后TFP（\(t \geq t^*\)）</h4>
+        <p>处理后的反事实TFP（无处理时）为：</p>
+        <div class="math-block">
+            \[Y_{it}(0) = \alpha + \lambda_t + \theta_i \cdot t + \mathbf{X}_i'\boldsymbol{\beta}_t^{\text{post}} + \mu_i + \varepsilon_{it}\]
+        </div>
+
+        <p><strong>情形2的关键扩展</strong>：可观测特征的回报率在处理后发生变化：</p>
+        <div class="math-block">
+            \[\boldsymbol{\beta}_t^{\text{post}} = \boldsymbol{\beta} + \boldsymbol{\eta}_i, \quad \boldsymbol{\eta}_i \sim N(\mathbf{0}, \boldsymbol{\Sigma}_\eta)\]
+        </div>
+        <p>其中 \(\boldsymbol{\eta}_i = (\eta_{i1}, \eta_{i2}, \eta_{i3})'\) 是地区 \(i\) 特有的回报率变化向量，\(\boldsymbol{\Sigma}_\eta = \text{diag}(\sigma_{\eta_1}^2, \sigma_{\eta_2}^2, \sigma_{\eta_3}^2)\)。</p>
+
+        <p><strong>情形3的关键扩展</strong>：引入异质性暴露于宏观冲击：</p>
+        <div class="math-block">
+            \[Y_{it}(0) = \alpha + \lambda_t + \theta_i \cdot t + \mathbf{X}_i'\boldsymbol{\beta} + \mu_i + \phi_i \cdot M_t + \varepsilon_{it}\]
+        </div>
+        <p>其中：</p>
+        <ul>
+            <li>\(\phi_i = \mathbf{X}_i'\boldsymbol{\psi} + \xi_i\)：地区 \(i\) 对宏观冲击的暴露程度，\(\xi_i \sim N(0, \sigma_\xi^2)\)</li>
+            <li>\(M_t\)：时期 \(t\) 的宏观冲击，\(\{M_t\}_{t=1}^T\) 为外生序列</li>
+        </ul>
+
+        <h4>5. 处理效应</h4>
+        <p>观测到的TFP为：</p>
+        <div class="math-block">
+            \[Y_{it} = Y_{it}(0) + D_i \cdot \tau_i \cdot \mathbb{1}\{t \geq t^*\}\]
+        </div>
+        <p>其中处理效应 \(\tau_i\) 为：</p>
+        <div class="math-block">
+            \[\tau_i = \bar{\tau} + \omega_i, \quad \omega_i \sim N(0, \sigma_\omega^2)\]
+        </div>
+        <p>\(\bar{\tau}\) 是平均处理效应（ATT = ATE，因为 \(\omega_i\) 独立于 \(D_i\)）。</p>
+
+        <h4>6. 三种估计方法</h4>
+
+        <p><strong>6.1 OLS-DID</strong></p>
+        <div class="math-block">
+            \[\hat{\tau}_{\text{OLS}} = \hat{\beta}_3 \quad \text{from} \quad Y_{it} = \beta_0 + \beta_1 D_i + \beta_2 \text{Post}_t + \beta_3 (D_i \times \text{Post}_t) + \mathbf{X}_i'\boldsymbol{\gamma} + e_{it}\]
+        </div>
+        <p><strong>偏差来源</strong>：当 \(\boldsymbol{\eta}_i \neq \mathbf{0}\) 时，\(\mathbf{X}_i'\boldsymbol{\eta}_i \cdot \text{Post}_t\) 进入误差项，且与 \(D_i \times \text{Post}_t\) 相关（因为 \(\mathbf{X}_i\) 影响 \(D_i\)）。</p>
+
+        <p><strong>6.2 PSM</strong></p>
+        <div class="math-block">
+            \[\hat{\tau}_{\text{PSM}} = \frac{1}{N_1} \sum_{i: D_i=1} \left( Y_{i, t^*} - \frac{1}{M} \sum_{j \in \mathcal{J}(i)} Y_{j, t^*} \right)\]
+        </div>
+        <p>其中 \(\mathcal{J}(i)\) 是基于倾向得分 \(e(\mathbf{X}_i) = \mathbb{P}(D_i=1|\mathbf{X}_i)\) 匹配的对照组集合。</p>
+        <p><strong>偏差来源</strong>：无法消除不随时间变化的不可观测因素 \(\mu_i\) 的水平差异。</p>
+
+        <p><strong>6.3 PSM-DID</strong></p>
+        <div class="math-block">
+            \[\hat{\tau}_{\text{PSM-DID}} = \frac{1}{N_1} \sum_{i: D_i=1} \left[ (\Delta Y_i^{\text{post}} - \Delta Y_i^{\text{pre}}) - \frac{1}{M} \sum_{j \in \mathcal{J}(i)} (\Delta Y_j^{\text{post}} - \Delta Y_j^{\text{pre}}) \right]\]
+        </div>
+        <p><strong>优势</strong>：通过匹配平衡 \(\mathbf{X}_i\)，通过差分消除 \(\mu_i\)。在情形2中，即使 \(\boldsymbol{\eta}_i \neq \mathbf{0}\)，只要匹配后 \(\mathbf{X}_i\) 在两组间平衡，则 \(\mathbb{E}[\mathbf{X}_i'\boldsymbol{\eta}_i|D_i=1] = \mathbb{E}[\mathbf{X}_i'\boldsymbol{\eta}_i|D_i=0]\)，处理前趋势差异被消除。</p>
+        <p><strong>局限性</strong>：在情形3中，\(\phi_i\) 不在匹配变量中，且 \(\phi_i \cdot M_t\) 随时间变化，差分无法完全消除其影响。</p>
+
+        <h4>7. 识别假设对比</h4>
+        <table>
+            <tr><th>假设</th><th>情形1</th><th>情形2</th><th>情形3</th></tr>
+            <tr><td>\(\delta = 0\)（无不可观测选择）</td><td>✓</td><td>✗</td><td>✗</td></tr>
+            <tr><td>\(\boldsymbol{\eta}_i = \mathbf{0}\)（回报率恒定）</td><td>✓</td><td>✗</td><td>✓</td></tr>
+            <tr><td>\(\phi_i \perp D_i \mid \mathbf{X}_i\)（暴露度可忽略）</td><td>✓</td><td>✓</td><td>✗</td></tr>
+            <tr><td>OLS-DID无偏</td><td>✓</td><td>✗</td><td>✗</td></tr>
+            <tr><td>PSM无偏</td><td>✓</td><td>✗</td><td>✗</td></tr>
+            <tr><td>PSM-DID无偏</td><td>✓</td><td>✓</td><td>✗</td></tr>
+        </table>
+
+        <p>这个设定清晰地展示了：PSM-DID相对于OLS-DID的优越性仅在<strong>可观测特征的回报率随时间变化</strong>时体现，而两者在面对<strong>异质性暴露于宏观冲击</strong>时均失效。</p>
+    </div>
+</div>
+
+        </div>
+
+        <div class="part-nav" style="margin-top:30px;">
+            <span><a href="part1.html">← 第1部分</a></span>
+            <span><a href="part2.html">← 第2部分</a></span>
+            <span><a href="part3.html">← 第3部分</a></span>
+            <span class="current">◀ 第4部分（对话#31-#37）▶</span>
+        </div>
+
+        <p style="text-align:center;color:#999;margin-top:30px;">第4部分结束 · 全部4部分已完成</p>
+        <p style="text-align:center;color:#059669;margin-top:10px;">✅ 完整对话记录共37轮，涵盖初始DGP到最终理论模型</p>
+
+    </div>
+</body>
+</html>
